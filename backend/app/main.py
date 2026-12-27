@@ -1,4 +1,4 @@
-
+from mcp.server.transport_security import TransportSecuritySettings
 from contextlib import asynccontextmanager
 from mcp_server.server import mcp
 from fastapi import FastAPI
@@ -53,5 +53,16 @@ app.include_router(chat_router)
 
 app.mount(
     "/mcp",
-    mcp.streamable_http_app(streamable_http_path="/"),
+    mcp.streamable_http_app(
+        streamable_http_path="/",
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=[
+                "twiggy-genie-9afh.onrender.com",
+                "twiggy-genie-9afh.onrender.com:*",
+            ],
+            allowed_origins=[
+                "https://twiggy-genie-seven-lime.vercel.app"
+            ],
+        ),
+    ),
 )

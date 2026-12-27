@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 
-const API = "";
+const API = "https://twiggy-genie-9afh.onrender.com";
 const THREAD_KEY = "twiggy_genie_thread_id";
 
 async function api(path, { token, ...options } = {}) {

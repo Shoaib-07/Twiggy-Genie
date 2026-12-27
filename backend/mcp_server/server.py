@@ -513,7 +513,53 @@ def view_cart(ctx: Context) -> ToolResult:
             data=build_cart_response(db, cart)
         )
 
+# -------------------------------------------------
+# TOOL 5: REMOVE ITEM FROM CART
+# -------------------------------------------------
 
+@mcp.tool(structured_output=True)
+def remove_from_cart(
+    ctx: Context,
+    dish_id: str
+) -> ToolResult:
+    """Remove a specific dish from the authenticated user's active cart."""
+
+    with authenticated_session(ctx) as (db, user):
+
+        cart = db.query(Cart).filter(
+            Cart.user_id == user.id,
+            Cart.status == "active"
+        ).first()
+
+        if cart is None:
+            return failed("Your cart is empty.")
+
+        item = db.query(CartItem).filter(
+            CartItem.cart_id == cart.id,
+            CartItem.dish_id == dish_id
+        ).first()
+
+        if item is None:
+            return failed("This dish was not found in your cart.")
+
+        dish = db.get(Dish, item.dish_id)
+        dish_name = dish.name if dish else dish_id
+
+        db.delete(item)
+
+        cart.updated_at = datetime.now(timezone.utc)
+
+        db.commit()
+        db.refresh(cart)
+
+        return ToolResult(
+            success=True,
+            message=f"{dish_name} removed from your cart.",
+            data=build_cart_response(db, cart)
+        )
+
+
+    
 # -------------------------------------------------
 # TOOL 5: PREVIEW ORDER
 # -------------------------------------------------

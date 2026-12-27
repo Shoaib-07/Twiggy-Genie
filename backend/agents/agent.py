@@ -120,6 +120,7 @@ IMPORTANT RULES:
 # 2. CONFIRMATION HELPER
 # ==================================================
 
+
 def is_explicit_confirmation(message: str) -> bool:
     """Check whether the user clearly confirms order placement."""
 
@@ -151,7 +152,17 @@ def is_explicit_confirmation(message: str) -> bool:
         "kar do",
     }
 
-    return text in confirmations
+    # Support confirmation messages containing a preview ID.
+    confirmation_prefixes = (
+        "confirm my order using confirmation id:",
+        "confirm order using confirmation id:",
+    )
+
+    return (
+        text in confirmations
+        or any(text.startswith(prefix) for prefix in confirmation_prefixes)
+    )
+
 
 
 def is_high_value_confirmation(message: str) -> bool:

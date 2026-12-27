@@ -9,8 +9,8 @@ It combines Large Language Models, LangGraph, and Model Context Protocol (MCP) t
 ## 🚀 Live Demo
 
 - **Frontend:** https://twiggy-genie-seven-lime.vercel.app
-- **Backend API:** https://twiggy-genie-9afh.onrender.com
-- **API Documentation:** https://twiggy-genie-9afh.onrender.com/docs
+- **Backend API (Base URL):** https://twiggy-genie-9afh.onrender.com
+- **API Documentation (Swagger):** https://twiggy-genie-9afh.onrender.com/docs
 
 ## ✨ Features
 

@@ -271,6 +271,13 @@ Never invent or modify a confirmation ID.
 
     assistant_message = response.choices[0].message
 
+    usage = response.usage
+    usage_entry = {
+        "prompt_tokens": int(getattr(usage, "prompt_tokens", 0) or 0),
+        "completion_tokens": int(getattr(usage, "completion_tokens", 0) or 0),
+        "total_tokens": int(getattr(usage, "total_tokens", 0) or 0),
+    }
+
     message_data = {
         "role": "assistant",
         "content": assistant_message.content or "",
@@ -291,7 +298,8 @@ Never invent or modify a confirmation ID.
         ]
 
     return {
-        "messages": state["messages"] + [message_data]
+        "messages": state["messages"] + [message_data],
+        "llm_usage": state.get("llm_usage", []) + [usage_entry],
     }
 
 
@@ -575,6 +583,11 @@ async def run_genie_agent(
                                     }
                                 ],
                                 "pending_confirmation": True,
+                                "usage": {
+                                    "prompt_tokens": 0,
+                                    "completion_tokens": 0,
+                                    "total_tokens": 0,
+                                },
                             }
 
                         # --------------------------------------
@@ -630,6 +643,11 @@ async def run_genie_agent(
                                 }
                             ],
                             "pending_confirmation": False,
+                            "usage": {
+                                "prompt_tokens": 0,
+                                "completion_tokens": 0,
+                                "total_tokens": 0,
+                            },
                         }
 
                     # ------------------------------------------
@@ -659,6 +677,7 @@ async def run_genie_agent(
                             pending_confirmation_id
                         ),
                         "user_confirmed": user_confirmed,
+                        "llm_usage": [],
                     }
 
                     final_state = await genie_graph.ainvoke(
@@ -700,4 +719,15 @@ async def run_genie_agent(
         "pending_confirmation": bool(
             final_state["pending_confirmation_id"]
         ),
+        "usage": {
+            "prompt_tokens": sum(
+                item["prompt_tokens"] for item in final_state.get("llm_usage", [])
+            ),
+            "completion_tokens": sum(
+                item["completion_tokens"] for item in final_state.get("llm_usage", [])
+            ),
+            "total_tokens": sum(
+                item["total_tokens"] for item in final_state.get("llm_usage", [])
+            ),
+        },
     }

@@ -44,6 +44,11 @@ async def chat_with_genie(
             "reply": result["reply"],
             "tool_trace": result["tool_trace"],
             "pending_confirmation": result["pending_confirmation"],
+            "usage": result.get("usage", {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0,
+            }),
         }
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

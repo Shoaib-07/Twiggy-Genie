@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://twiggy-genie-9afh.onrender.com/api/:path*"
+    }
+  ]
+}
